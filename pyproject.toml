@@ -1,0 +1,33 @@
+[project]
+name = "subtrans"
+version = "1.0.0"
+description = "Traduction professionnelle de fichiers de sous-titres par lots"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "anthropic>=2.23",
+    "httpx2>=2.18",
+    "PySide6-Essentials>=6.8",
+    "charset-normalizer>=3.4",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+build = ["uv>=0.9"]
+
+[project.scripts]
+subtrans = "subtrans.cli:main"
+
+[project.gui-scripts]
+subtrans-gui = "subtrans.gui:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["subtrans*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

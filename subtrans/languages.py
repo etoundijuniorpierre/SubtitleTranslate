@@ -1,0 +1,60 @@
+"""Langues proposées : code -> (nom affiché, nom anglais donné au modèle)."""
+
+LANGUAGES: dict[str, tuple[str, str]] = {
+    "fr": ("Français", "French (France)"),
+    "en": ("Anglais", "English"),
+    "es": ("Espagnol", "Spanish (Spain)"),
+    "de": ("Allemand", "German"),
+    "it": ("Italien", "Italian"),
+    "pt-BR": ("Portugais (Brésil)", "Brazilian Portuguese"),
+    "pt-PT": ("Portugais (Portugal)", "European Portuguese"),
+    "nl": ("Néerlandais", "Dutch"),
+    "ar": ("Arabe", "Modern Standard Arabic"),
+    "ja": ("Japonais", "Japanese"),
+    "ko": ("Coréen", "Korean"),
+    "zh-CN": ("Chinois simplifié", "Simplified Chinese"),
+    "zh-TW": ("Chinois traditionnel", "Traditional Chinese (Taiwan)"),
+    "ru": ("Russe", "Russian"),
+    "uk": ("Ukrainien", "Ukrainian"),
+    "pl": ("Polonais", "Polish"),
+    "cs": ("Tchèque", "Czech"),
+    "sk": ("Slovaque", "Slovak"),
+    "hu": ("Hongrois", "Hungarian"),
+    "ro": ("Roumain", "Romanian"),
+    "bg": ("Bulgare", "Bulgarian"),
+    "hr": ("Croate", "Croatian"),
+    "sr": ("Serbe", "Serbian"),
+    "sl": ("Slovène", "Slovenian"),
+    "el": ("Grec", "Greek"),
+    "tr": ("Turc", "Turkish"),
+    "he": ("Hébreu", "Hebrew"),
+    "fa": ("Persan", "Persian"),
+    "hi": ("Hindi", "Hindi"),
+    "bn": ("Bengali", "Bengali"),
+    "ta": ("Tamoul", "Tamil"),
+    "ur": ("Ourdou", "Urdu"),
+    "id": ("Indonésien", "Indonesian"),
+    "ms": ("Malais", "Malay"),
+    "tl": ("Filipino", "Filipino"),
+    "th": ("Thaï", "Thai"),
+    "vi": ("Vietnamien", "Vietnamese"),
+    "sv": ("Suédois", "Swedish"),
+    "da": ("Danois", "Danish"),
+    "no": ("Norvégien", "Norwegian Bokmål"),
+    "fi": ("Finnois", "Finnish"),
+    "et": ("Estonien", "Estonian"),
+    "lv": ("Letton", "Latvian"),
+    "lt": ("Lituanien", "Lithuanian"),
+    "ca": ("Catalan", "Catalan"),
+    "sw": ("Swahili", "Swahili"),
+    "ha": ("Haoussa", "Hausa"),
+    "ln": ("Lingala", "Lingala"),
+    "wo": ("Wolof", "Wolof"),
+}
+
+# Langues écrites sans espaces entre les mots.
+UNSPACED = {"ja", "zh-CN", "zh-TW", "th"}
+
+
+def english_name(code: str) -> str:
+    return LANGUAGES[code][1]
