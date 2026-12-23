@@ -1,0 +1,2 @@
+# Mêmes octets partout : l'exécutable embarque ces fichiers tels quels.
+* text=auto eol=lf

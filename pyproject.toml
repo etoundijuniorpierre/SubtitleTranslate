@@ -13,7 +13,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
-build = ["uv>=0.9"]
+build = ["uv==0.14.0"]  # embarqué dans l'exécutable
 
 [project.scripts]
 subtrans = "subtrans.cli:main"

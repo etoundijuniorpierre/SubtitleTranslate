@@ -6,9 +6,7 @@ Elle accepte autant de fichiers que l'on veut, de n'importe quelle longueur, et 
 
 ## Démarrer
 
-L'exécutable n'est pas dans ce dépôt : la section [Développement](#développement) explique comment le créer.
-
-Ouvrez `Traducteur de sous-titres.exe`. À chaque lancement, il vérifie Python et les bibliothèques, puis installe ce qui manque avant d'ouvrir l'application. La première ouverture télécharge environ 100 Mo : une à deux minutes avec une bonne connexion, dix ou plus si elle est lente. Les suivantes prennent quelques secondes.
+Téléchargez [TraducteurSousTitres.exe](https://github.com/etoundijuniorpierre/SubtitleTranslate/releases/latest/download/TraducteurSousTitres.exe), puis ouvrez-le. À chaque lancement, il vérifie Python et les bibliothèques, puis installe ce qui manque avant d'ouvrir l'application. La première ouverture télécharge environ 100 Mo : une à deux minutes avec une bonne connexion, dix ou plus si elle est lente. Les suivantes prennent quelques secondes.
 
 Il faut Windows 10 ou 11 en 64 bits, et rien d'autre. L'application installe son propre Python : celui du PC, absent, ancien ou placé n'importe où, n'est ni utilisé ni modifié.
 
@@ -79,6 +77,13 @@ python -m venv .venv
 ```
 
 La dernière commande produit l'exécutable dans `dist`. Ajoutez `--upgrade` pour passer aux dernières versions des bibliothèques.
+
+Pour publier une nouvelle version, changez le numéro dans `pyproject.toml` et `subtrans/__init__.py`, puis poussez une étiquette. GitHub teste le projet, construit l'exécutable et l'ajoute aux [versions publiées](https://github.com/etoundijuniorpierre/SubtitleTranslate/releases).
+
+```powershell
+git tag v1.0.1
+git push origin v1.0.1
+```
 
 | Fichier | Rôle |
 | --- | --- |

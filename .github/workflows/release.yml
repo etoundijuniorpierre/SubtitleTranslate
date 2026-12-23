@@ -1,0 +1,40 @@
+# Pousser une étiquette « v1.2.3 » teste le projet, construit l'exécutable et le publie.
+name: Publier
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  publier:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Installer
+        run: |
+          python -m pip install --require-hashes -r packaging/requirements.txt
+          python -m pip install -e .[dev,build]
+
+      - name: Tester
+        run: python -X utf8 -m pytest -q
+
+      - name: Construire
+        run: |
+          python -X utf8 packaging/build.py
+          Copy-Item "dist/Traducteur de sous-titres.exe" "dist/TraducteurSousTitres.exe"
+
+      - name: Publier
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = $env:GITHUB_REF_NAME.TrimStart("v")
+          gh release create $env:GITHUB_REF_NAME "dist/TraducteurSousTitres.exe" --verify-tag --title "Traducteur de sous-titres $version" --notes-file packaging/notes.md
