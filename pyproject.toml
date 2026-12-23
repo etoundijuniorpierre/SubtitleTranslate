@@ -1,7 +1,7 @@
 [project]
 name = "subtrans"
 version = "1.0.0"
-description = "Traduction professionnelle de fichiers de sous-titres par lots"
+description = "Traduire facilement des fichiers de sous-titres"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

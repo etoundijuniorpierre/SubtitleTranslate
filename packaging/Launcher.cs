@@ -3,7 +3,8 @@
 // Compilé avec le .NET Framework fourni par Windows (C# 5), il ne dépend de rien.
 // À chaque démarrage :
 //   1. dépose l'application si elle est absente ou d'une autre version ;
-//   2. installe Python s'il n'y en a pas d'utilisable ;
+//   2. installe un Python réservé à l'application. Celui du PC, quels que soient sa version
+//      et son emplacement, n'est ni utilisé ni modifié ;
 //   3. compare les bibliothèques à requirements.txt et installe celles qui manquent ;
 //   4. ouvre l'application ; si elle ne démarre pas, réinstalle une fois et réessaie.
 
@@ -38,13 +39,14 @@ class SetupError : Exception
 class SetupForm : Form
 {
     const string Title = "Traducteur de sous-titres";
-    const string PythonVersions = ">=3.11,<3.15";
+    const string PythonFolder = "cpython-3.14";
+    const string PythonBuild = PythonFolder + "-windows-x86_64-none";
     const string InUse = "Des fichiers sont utilisés ou protégés. Fermez l'application si elle est ouverte, puis réessayez.";
 
     public int ExitCode = 1;
 
     readonly string[] arguments;
-    readonly string home, app, env, python, uv, log;
+    readonly string home, app, env, own, python, uv, log;
     readonly Label status = new Label();
     readonly Label detail = new Label();
     readonly ProgressBar bar = new ProgressBar();
@@ -63,6 +65,7 @@ class SetupForm : Form
             : Path.GetFullPath(custom);
         app = Path.Combine(home, "app");
         env = Path.Combine(home, "env");
+        own = Path.Combine(home, "python");
         python = Path.Combine(env, "Scripts", "python.exe");
         uv = Path.Combine(app, "uv.exe");
         log = Path.Combine(home, "installation.log");
@@ -148,6 +151,8 @@ class SetupForm : Form
     {
         try
         {
+            if (!Environment.Is64BitOperatingSystem)
+                throw new SetupError("Cette application demande une version 64 bits de Windows 10 ou 11.");
             Prepare(false);
             if (!Launch())
             {
@@ -180,13 +185,16 @@ class SetupForm : Form
             {
                 Directory.CreateDirectory(home);
                 DeployApplication();
-                if (repair) DeleteFolder(env);
+                if (repair)
+                {
+                    DeleteFolder(env);
+                    DeleteFolder(own);
+                }
                 if (!PythonReady())
                 {
-                    Say("Installation de Python", "Première ouverture : une connexion Internet est nécessaire.");
+                    Say("Installation de Python", "Pour cette application seulement. Une connexion Internet est nécessaire.");
                     DeleteFolder(env);
-                    string create = "venv --python \"" + PythonVersions + "\" " + Quote(env);
-                    string own = Path.Combine(home, "python");
+                    string create = "venv --managed-python --python " + PythonBuild + " " + Quote(env);
                     int code = Run(uv, create);
                     if (code != 0 && Directory.Exists(own) && Directory.GetDirectories(own, "cpython-*").Length > 0)
                     {
@@ -213,7 +221,7 @@ class SetupForm : Form
         }
     }
 
-    /// L'environnement existe et le Python sur lequel il repose n'a pas été désinstallé.
+    /// L'environnement existe et repose sur le Python de l'application, toujours présent.
     bool PythonReady()
     {
         string settings = Path.Combine(env, "pyvenv.cfg");
@@ -221,8 +229,10 @@ class SetupForm : Form
         foreach (string line in File.ReadAllLines(settings))
         {
             string[] parts = line.Split(new char[] { '=' }, 2);
-            if (parts.Length == 2 && parts[0].Trim() == "home")
-                return File.Exists(Path.Combine(parts[1].Trim(), "python.exe"));
+            if (parts.Length != 2 || parts[0].Trim() != "home") continue;
+            string folder = parts[1].Trim();
+            return folder.StartsWith(Path.Combine(own, PythonFolder), StringComparison.OrdinalIgnoreCase)
+                && File.Exists(Path.Combine(folder, "python.exe"));
         }
         return false;
     }
@@ -256,6 +266,7 @@ class SetupForm : Form
             ProcessStartInfo start = new ProcessStartInfo(Path.Combine(env, "Scripts", "pythonw.exe"), line.ToString());
             start.UseShellExecute = false;
             start.WorkingDirectory = home;
+            Isolate(start);
             start.EnvironmentVariables["PYTHONPATH"] = app;
             start.EnvironmentVariables["PYTHONUTF8"] = "1";
             start.EnvironmentVariables["SUBTRANS_LOG"] = Path.Combine(home, "application.log");
@@ -274,6 +285,20 @@ class SetupForm : Form
 
     // --- Outils --------------------------------------------------------------
 
+    /// Retire les réglages laissés par un autre Python, Anaconda ou Qt : ils casseraient celui-ci.
+    static void Isolate(ProcessStartInfo start)
+    {
+        string[] names = new string[start.EnvironmentVariables.Count];
+        start.EnvironmentVariables.Keys.CopyTo(names, 0);
+        foreach (string name in names)
+        {
+            string upper = name.ToUpperInvariant();
+            if (upper.StartsWith("PYTHON") || upper.StartsWith("UV_") || upper == "VIRTUAL_ENV"
+                || upper == "QT_PLUGIN_PATH" || upper.StartsWith("QT_QPA_PLATFORM"))
+                start.EnvironmentVariables.Remove(name);
+        }
+    }
+
     string lastOutput = "";
 
     int Run(string file, string commandLine)
@@ -289,14 +314,15 @@ class SetupForm : Form
         start.StandardOutputEncoding = Encoding.UTF8;
         start.StandardErrorEncoding = Encoding.UTF8;
         start.WorkingDirectory = home;
+        Isolate(start);
         start.EnvironmentVariables["UV_CACHE_DIR"] = Path.Combine(home, "cache");
-        start.EnvironmentVariables["UV_PYTHON_INSTALL_DIR"] = Path.Combine(home, "python");
+        start.EnvironmentVariables["UV_PYTHON_INSTALL_DIR"] = own;
+        start.EnvironmentVariables["UV_PYTHON_INSTALL_REGISTRY"] = "0";
+        start.EnvironmentVariables["UV_PYTHON_INSTALL_BIN"] = "0";
+        start.EnvironmentVariables["UV_SYSTEM_CERTS"] = "1";  // antivirus et proxys qui filtrent le HTTPS
         start.EnvironmentVariables["UV_NO_CONFIG"] = "1";
         start.EnvironmentVariables["UV_NO_PROGRESS"] = "1";
         start.EnvironmentVariables["UV_HTTP_TIMEOUT"] = "120";
-        start.EnvironmentVariables.Remove("VIRTUAL_ENV");
-        start.EnvironmentVariables.Remove("PYTHONHOME");
-        start.EnvironmentVariables.Remove("PYTHONPATH");
         StringBuilder output = new StringBuilder();
         DataReceivedEventHandler collect = delegate(object sender, DataReceivedEventArgs e)
         {

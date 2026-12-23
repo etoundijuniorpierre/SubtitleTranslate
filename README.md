@@ -1,10 +1,16 @@
 # Traducteur de sous-titres
 
-Application Windows qui traduit des fichiers de sous-titres par lots. Elle accepte autant de fichiers que l'on veut, de n'importe quelle longueur, et dépose chaque traduction dans le dossier de sortie dès qu'elle est prête.
+Une application Windows pour traduire facilement des fichiers de sous-titres : on les dépose dans la fenêtre, on choisit la langue, on clique sur « Traduire ».
+
+Elle accepte autant de fichiers que l'on veut, de n'importe quelle longueur, et place chaque traduction dans le dossier de sortie dès qu'elle est prête.
 
 ## Démarrer
 
-Ouvrez `Traducteur de sous-titres.exe`. À chaque lancement, il vérifie Python et les bibliothèques, puis installe ce qui manque avant d'ouvrir l'application. La première ouverture demande une connexion Internet et prend une à deux minutes ; les suivantes, quelques secondes.
+L'exécutable n'est pas dans ce dépôt : la section [Développement](#développement) explique comment le créer.
+
+Ouvrez `Traducteur de sous-titres.exe`. À chaque lancement, il vérifie Python et les bibliothèques, puis installe ce qui manque avant d'ouvrir l'application. La première ouverture télécharge environ 100 Mo : une à deux minutes avec une bonne connexion, dix ou plus si elle est lente. Les suivantes prennent quelques secondes.
+
+Il faut Windows 10 ou 11 en 64 bits, et rien d'autre. L'application installe son propre Python : celui du PC, absent, ancien ou placé n'importe où, n'est ni utilisé ni modifié.
 
 Tout est installé dans `%LOCALAPPDATA%\TraducteurSousTitres`. Pour désinstaller, supprimez ce dossier et l'exécutable.
 
